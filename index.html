@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>中山ダート1800 分析サイト | アリエスS 2026/04/05</title>
+<title>中山ダ1800 分析サイト | 2026/04/05 アリエスステークス</title>
 <style>
   :root{
     --bg:#0a0f1d;
@@ -34,7 +34,7 @@
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
   .app{
-    max-width:900px;
+    max-width:920px;
     margin:0 auto;
     padding:16px 14px 36px;
   }
@@ -128,7 +128,6 @@
     margin:0 0 10px;
     font-size:18px;
   }
-  .muted{color:var(--muted)}
   .stats{
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
@@ -149,12 +148,10 @@
     font-size:24px;
     font-weight:900;
   }
-  .rule-list{
+  .rule-list,.memo-list{
     margin:0;
     padding-left:18px;
-    line-height:1.8;
-    color:#dbe5ff;
-    font-size:14px;
+    line-height:1.7;
   }
   .horse-list{
     display:grid;
@@ -249,20 +246,13 @@
     line-height:1.55;
     font-weight:700;
   }
-  .memo-list{
-    margin:10px 0 0;
-    padding-left:18px;
-    color:#dbe5ff;
-    font-size:13px;
-    line-height:1.7;
-  }
   .table{
     display:grid;
     gap:8px;
   }
   .row{
     display:grid;
-    grid-template-columns:minmax(0,1.2fr) repeat(3,64px) 56px;
+    grid-template-columns:minmax(0,1.15fr) repeat(4,58px) 52px;
     gap:8px;
     align-items:center;
     background:var(--panel2);
@@ -363,10 +353,23 @@
     font-size:12px;
     line-height:1.7;
   }
+  .guide-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+  }
+  .combo-list{
+    margin:10px 0 0;
+    padding-left:18px;
+    font-size:13px;
+    line-height:1.7;
+    color:#dfe8ff;
+  }
   @media (max-width:640px){
     .title{font-size:22px}
+    .guide-grid{grid-template-columns:1fr}
     .row{
-      grid-template-columns:minmax(0,1fr) repeat(3,56px) 50px;
+      grid-template-columns:minmax(0,1fr) repeat(4,52px) 48px;
       gap:6px;
       padding:9px;
     }
@@ -382,12 +385,8 @@
 <div id="app" class="app"></div>
 
 <script>
-/* =========================
-   raceMeta
-   他レースで主に差し替える場所
-========================= */
 const raceMeta = {
-  title: "中山ダート1800 2026年4月5日 10R アリエスステークス",
+  title: "中山ダート1800 2026.4.5 10R アリエスステークス",
   date: "2026年4月5日（日）",
   racecourse: "中山",
   raceNumber: "10R",
@@ -397,257 +396,172 @@ const raceMeta = {
   fieldSize: 16,
   className: "4歳以上3勝クラス",
   condition: "（混合）[指定] ハンデ",
-  trackCondition: "不良",
-  purpose: "中山ダ1800で買える馬だけを絞るための自分用サイト",
-  sourceMemo: "確認できた範囲で前走・2走前・4角位置を反映。残る箇所のみ未確認。"
+  weather: "曇",
+  trackCondition: "重",
+  purpose: "中山ダ1800で買える馬だけを絞り、買い方まで整理する自分用サイト",
+  sourceMemo: "前走・2走前・4角位置は確認できた範囲を反映。残る箇所のみ未確認。",
+  showReviewSection: true,
+  actualResultTop3: ["1着 16 メリークリスマス", "2着 7 ウィンドフォール", "3着 8 デルアヴァー"]
 };
 
-/* =========================
-   step1Rules
-   ルール文言と判定関数を対応
-========================= */
 const step1Rules = [
-  {
-    key: "profileMismatch",
-    label: "芝中心・短距離寄りで、今回の中山ダ1800に直結しにくい近走なら消し",
-    judge: (horse) => horse.flags.profileMismatch === true
-  },
-  {
-    key: "weakRecent",
-    label: "近2走の内容が弱く、今回条件で前進材料が薄いなら消し",
-    judge: (horse) => horse.flags.weakRecent === true
-  },
-  {
-    key: "rearOnly",
-    label: "近2走とも4角が後ろ寄りで、立ち回り再現性が低いなら消し",
-    judge: (horse) => horse.flags.rearOnly === true
-  },
-  {
-    key: "thinClassUp",
-    label: "昇級初戦で、前走内容やコース適性の裏付けが弱いなら消し",
-    judge: (horse) => horse.flags.thinClassUp === true
-  },
-  {
-    key: "routeMismatch",
-    label: "ローテ・距離替わり・脚質のズレが重なっているなら消し",
-    judge: (horse) => horse.flags.routeMismatch === true
-  }
+  { key:"profileMismatch", label:"芝中心・短距離寄りで、今回の中山ダ1800に直結しにくい近走なら消し", judge:(horse)=>horse.flags.profileMismatch === true },
+  { key:"weakRecent", label:"近2走の内容が弱く、今回条件で前進材料が薄いなら消し", judge:(horse)=>horse.flags.weakRecent === true },
+  { key:"rearOnly", label:"近2走とも4角が後ろ寄りで、立ち回り再現性が低いなら消し", judge:(horse)=>horse.flags.rearOnly === true },
+  { key:"thinClassUp", label:"昇級初戦で、前走内容やコース適性の裏付けが弱いなら消し", judge:(horse)=>horse.flags.thinClassUp === true },
+  { key:"routeMismatch", label:"ローテ・距離替わり・脚質のズレが重なっているなら消し", judge:(horse)=>horse.flags.routeMismatch === true }
 ];
 
-/* =========================
-   step2Config
-========================= */
 const step2Config = {
   paceLabel: "ミドル〜やや速め想定",
-  paceComment: "前寄りの馬がそれなりにいて、完全な楽逃げは想定しにくい。前に行ける馬は有利だが、逃げ専用型の押し切り一辺倒は過信しない。",
+  paceComment: "前に行きたい馬が数頭いて、前受けの価値は高いが、逃げ専用型は先行負荷も受けやすい。",
   items: [
-    {
-      key: "courseFit",
-      label: "コース距離適性",
-      priority: 1,
-      scoreMap: { "◎": 2, "○": 1, "△": 0, "×": -1 }
-    },
-    {
-      key: "paceFit",
-      label: "流れ×脚質",
-      priority: 2,
-      scoreMap: { "◎": 2, "○": 1, "△": 0, "×": -1 }
-    },
-    {
-      key: "turnFit",
-      label: "先行力・4角位置再現性",
-      priority: 3,
-      scoreMap: { "◎": 2, "○": 1, "△": 0, "×": -1 }
-    }
+    { key:"courseFit", label:"コース距離適性", priority:1, weight:2, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} },
+    { key:"paceFit", label:"流れ×脚質", priority:2, weight:2, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} },
+    { key:"turnFit", label:"先行力・4角位置再現性", priority:3, weight:1, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} },
+    { key:"pressureFit", label:"先行負荷", priority:4, weight:1, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} }
   ]
 };
 
-/* =========================
-   horses
-   今回のレース専用データ
-========================= */
+const buyGuideConfig = {
+  maxTrifectaPoints: 15,
+  maxBoxHorses: 3,
+  oneHeadAxisSecondGroupCount: 3,
+  oneHeadAxisThirdGroupCount: 5,
+  twoHeadThirdGroupCount: 4,
+  threeHeadThirdGroupCount: 6
+};
+
 const horses = [
-  {
-    frame:1, number:1, name:"グレイテストソング", sexAge:"牡4", jockey:"国分恭介", handicap:"55.0",
-    prev1:{ race:"アレキS", finish:"10着", class:"3勝クラス", corner:"⑫⑫⑬⑪" },
-    prev2:{ race:"市川S", finish:"9着", class:"3勝クラス", corner:"⑦⑦⑧⑤" },
-    style:"前〜好位",
-    courseMemo:"中山ダ1800経験はあるが、近2走は3勝クラスで押し切れず。",
-    routeMemo:"近走内容は地味。前に行けても押し切り根拠は弱め。",
-    step2Marks:{ courseFit:"△", paceFit:"△", turnFit:"○" },
-    step2Comment:"前受けはできるが、近走の押し切れなさで上位まで押し上げにくい。",
-    flags:{ profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:1, number:2, name:"ラテラルシンキング", sexAge:"牡6", jockey:"石川裕紀人", handicap:"54.0",
-    prev1:{ race:"節分S", finish:"12着", class:"芝1400・3勝", corner:"⑪⑥" },
-    prev2:{ race:"奥多摩S", finish:"11着", class:"芝1400・3勝", corner:"⑫⑪" },
-    style:"差し",
-    courseMemo:"芝1400中心の近走で、今回条件への直結材料が薄い。",
-    routeMemo:"芝短距離寄りからの替わりで再現性が低い。",
-    step2Marks:{ courseFit:"×", paceFit:"×", turnFit:"×" },
-    step2Comment:"今回の中山ダ1800向きとは言いにくい。",
-    flags:{ profileMismatch:true, weakRecent:true, rearOnly:true, thinClassUp:false, routeMismatch:true }
-  },
-  {
-    frame:2, number:3, name:"レッドラパルマ", sexAge:"セン7", jockey:"柴田善臣", handicap:"55.0",
-    prev1:{ race:"晩秋S", finish:"16着", class:"ダ2100・3勝", corner:"③③③⑩" },
-    prev2:{ race:"報知杯大雪H", finish:"13着", class:"ダ1700・3勝", corner:"⑨⑨⑧⑨" },
-    style:"中団",
-    courseMemo:"中山ダ1800実績はあるが、近走内容はかなり弱い。",
-    routeMemo:"近2走とも大きく前進材料を見つけにくい。",
-    step2Marks:{ courseFit:"△", paceFit:"△", turnFit:"△" },
-    step2Comment:"過去適性はあるが、今の勢いで買う形ではない。",
-    flags:{ profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:2, number:4, name:"クロースコンバット", sexAge:"牡7", jockey:"原優介", handicap:"57.0",
-    prev1:{ race:"豊前S", finish:"9着", class:"3勝クラス", corner:"①①①①" },
-    prev2:{ race:"奥羽S", finish:"3着", class:"3勝クラス", corner:"④④④③" },
-    style:"逃げ〜先行",
-    courseMemo:"前に行けるのは明確な武器。",
-    routeMemo:"同型との兼ね合い次第だが、条件自体は合う。",
-    step2Marks:{ courseFit:"○", paceFit:"△", turnFit:"◎" },
-    step2Comment:"逃げ・先行の再現性は高い。流れ負けだけ注意。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:3, number:5, name:"バリアントバイオ", sexAge:"牡6", jockey:"小沢大仁", handicap:"53.0",
-    prev1:{ race:"関門橋S", finish:"17着", class:"芝2000・OP", corner:"⑬⑬⑮⑰" },
-    prev2:{ race:"晩秋S", finish:"15着", class:"ダ2100・3勝", corner:"③③③④" },
-    style:"中団",
-    courseMemo:"今回の中山ダ1800で強く買える裏付けは薄い。",
-    routeMemo:"芝→ダの流れも含めて、好転材料は乏しい。",
-    step2Marks:{ courseFit:"×", paceFit:"×", turnFit:"△" },
-    step2Comment:"今回は消し寄り。",
-    flags:{ profileMismatch:true, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:true }
-  },
-  {
-    frame:3, number:6, name:"タイセイミッション", sexAge:"セン5", jockey:"黛弘人", handicap:"55.0",
-    prev1:{ race:"和布刈特別", finish:"1着", class:"2勝クラス", corner:"②②②②" },
-    prev2:{ race:"由布院特別", finish:"3着", class:"2勝クラス", corner:"①①①①" },
-    style:"先行",
-    courseMemo:"中山ダ1800専用型ではないが、先行持続型で条件は合う。",
-    routeMemo:"昇級でも前受け再現性が高く、軽視しにくい。",
-    step2Marks:{ courseFit:"○", paceFit:"◎", turnFit:"◎" },
-    step2Comment:"前に行ける再現性で高評価。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:4, number:7, name:"ウィンドフォール", sexAge:"牡5", jockey:"石橋脩", handicap:"57.0",
-    prev1:{ race:"上総S", finish:"13着", class:"3勝クラス", corner:"①①①②" },
-    prev2:{ race:"柳都S", finish:"5着", class:"3勝クラス", corner:"②③③③" },
-    style:"逃げ〜先行",
-    courseMemo:"同距離で前に行けるタイプ。",
-    routeMemo:"前走は失速したが、形は作れている。",
-    step2Marks:{ courseFit:"○", paceFit:"△", turnFit:"◎" },
-    step2Comment:"前残り候補。ただし同型多めで展開リスクあり。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:4, number:8, name:"デルアヴァー", sexAge:"牡4", jockey:"荻野極", handicap:"57.0",
-    prev1:{ race:"雅S", finish:"8着", class:"3勝クラス", corner:"未確認" },
-    prev2:{ race:"3歳上2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認" },
-    style:"好位〜中団",
-    courseMemo:"1800mは合う。クラス慣れで前進余地あり。",
-    routeMemo:"前走だけで切りにくいタイプ。",
-    step2Marks:{ courseFit:"◎", paceFit:"○", turnFit:"○" },
-    step2Comment:"舞台適性で上位候補。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:5, number:9, name:"メイショウフジ", sexAge:"セン6", jockey:"大野拓弥", handicap:"56.0",
-    prev1:{ race:"河口湖S", finish:"13着", class:"3勝クラス", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"中団",
-    courseMemo:"中山ダ1800で大きく押せる裏付けは薄い。",
-    routeMemo:"近走の強調材料も少ない。",
-    step2Marks:{ courseFit:"△", paceFit:"△", turnFit:"△" },
-    step2Comment:"相手としても強くは取りにくい。",
-    flags:{ profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:5, number:10, name:"オレデイイノカ", sexAge:"牡8", jockey:"松岡正海", handicap:"53.0",
-    prev1:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"中団〜差し",
-    courseMemo:"年齢面も含めて積極材料は弱い。",
-    routeMemo:"一変待ちの色が濃い。",
-    step2Marks:{ courseFit:"△", paceFit:"△", turnFit:"△" },
-    step2Comment:"今回は上位評価まで届かない。",
-    flags:{ profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:true }
-  },
-  {
-    frame:6, number:11, name:"シゲルソロソロ", sexAge:"牝6", jockey:"丹内祐次", handicap:"53.0",
-    prev1:{ race:"鳴門S", finish:"5着", class:"ダ1400・3勝", corner:"⑩⑩" },
-    prev2:{ race:"羅生門S", finish:"9着", class:"ダ1400・3勝", corner:"⑮⑮" },
-    style:"差し〜追込",
-    courseMemo:"近走1400中心で、今回条件へ直結しにくい。",
-    routeMemo:"脚質的にも中山ダ1800で届き切る形が見えにくい。",
-    step2Marks:{ courseFit:"×", paceFit:"×", turnFit:"×" },
-    step2Comment:"今回は条件ズレが大きい。",
-    flags:{ profileMismatch:true, weakRecent:true, rearOnly:true, thinClassUp:false, routeMismatch:true }
-  },
-  {
-    frame:6, number:12, name:"ラオラシオン", sexAge:"セン5", jockey:"横山琉人", handicap:"56.0",
-    prev1:{ race:"4歳以上2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"中団",
-    courseMemo:"中山ダ1800勝ち上がりなら舞台自体は悪くない。",
-    routeMemo:"昇級でも大崩れまでは見込みにくい。",
-    step2Marks:{ courseFit:"○", paceFit:"○", turnFit:"△" },
-    step2Comment:"相手候補圏。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:7, number:13, name:"ペイシャモノノフ", sexAge:"牡6", jockey:"佐々木大輔", handicap:"55.0",
-    prev1:{ race:"甲南S", finish:"3着", class:"3勝クラス", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"先行〜好位",
-    courseMemo:"ダ1800で戦えるタイプ。",
-    routeMemo:"前走好走で状態面の印象も悪くない。",
-    step2Marks:{ courseFit:"○", paceFit:"○", turnFit:"○" },
-    step2Comment:"崩れにくい相手候補。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:7, number:14, name:"タンゴバイラリン", sexAge:"セン5", jockey:"菊沢一樹", handicap:"54.0",
-    prev1:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"後方",
-    courseMemo:"データが薄い中で後方想定なのは割引。",
-    routeMemo:"大きく押し上げる材料に乏しい。",
-    step2Marks:{ courseFit:"△", paceFit:"×", turnFit:"×" },
-    step2Comment:"後ろからでは届き切る形を描きにくい。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:true, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:8, number:15, name:"トルーマンテソーロ", sexAge:"牡7", jockey:"木幡巧也", handicap:"54.0",
-    prev1:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"前〜好位",
-    courseMemo:"前には行けそうだが、外枠で強調しすぎは危険。",
-    routeMemo:"押し切るだけの根拠はやや薄い。",
-    step2Marks:{ courseFit:"△", paceFit:"△", turnFit:"○" },
-    step2Comment:"前受けのぶんだけ残す余地はある。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  },
-  {
-    frame:8, number:16, name:"メリークリスマス", sexAge:"牡4", jockey:"三浦皇成", handicap:"56.0",
-    prev1:{ race:"2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認" },
-    prev2:{ race:"未確認", finish:"未確認", class:"未確認", corner:"未確認" },
-    style:"中団",
-    courseMemo:"中山ダ1800で3勝のコース巧者タイプ。",
-    routeMemo:"昇級でもコース適性で軽視しにくい。",
-    step2Marks:{ courseFit:"◎", paceFit:"○", turnFit:"△" },
-    step2Comment:"コース実績を最上位で評価。",
-    flags:{ profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false }
-  }
+  {frame:1, number:1, name:"グレイテストソング", sexAge:"牡4", jockey:"国分恭介", handicap:"55.0",
+   prev1:{race:"アレキS", finish:"10着", class:"3勝クラス", corner:"⑫⑫⑬⑪"},
+   prev2:{race:"市川S", finish:"9着", class:"3勝クラス", corner:"⑦⑦⑧⑤"},
+   style:"前〜好位", courseMemo:"中山ダ1800経験はあるが、現級では押し切り材料が弱い。", routeMemo:"近2走とも内容は地味。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"○", pressureFit:"△"},
+   step2Comment:"前受けはできるが、上位争いの押し切りまでは強くない。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:1, number:2, name:"ラテラルシンキング", sexAge:"牡6", jockey:"石川裕紀人", handicap:"54.0",
+   prev1:{race:"節分S", finish:"12着", class:"芝1400・3勝", corner:"⑪⑥"},
+   prev2:{race:"奥多摩S", finish:"11着", class:"芝1400・3勝", corner:"⑫⑪"},
+   style:"差し", courseMemo:"芝短距離寄りで今回条件に直結しにくい。", routeMemo:"プロファイルのズレが大きい。",
+   step2Marks:{courseFit:"×", paceFit:"×", turnFit:"×", pressureFit:"△"},
+   step2Comment:"今回は条件不向き。",
+   flags:{profileMismatch:true, weakRecent:true, rearOnly:true, thinClassUp:false, routeMismatch:true}},
+  {frame:2, number:3, name:"レッドラパルマ", sexAge:"セン7", jockey:"柴田善臣", handicap:"55.0",
+   prev1:{race:"晩秋S", finish:"16着", class:"ダ2100・3勝", corner:"③③③⑩"},
+   prev2:{race:"報知杯大雪H", finish:"13着", class:"ダ1700・3勝", corner:"⑨⑨⑧⑨"},
+   style:"中団", courseMemo:"舞台適性そのものはゼロではないが、近走内容は重い。", routeMemo:"近走で前進材料が薄い。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"△", pressureFit:"○"},
+   step2Comment:"相手までなら。強くは買いにくい。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:2, number:4, name:"クロースコンバット", sexAge:"牡7", jockey:"原優介", handicap:"57.0",
+   prev1:{race:"豊前S", finish:"9着", class:"3勝クラス", corner:"①①①①"},
+   prev2:{race:"奥羽S", finish:"3着", class:"3勝クラス", corner:"④④④③"},
+   style:"逃げ〜先行", courseMemo:"前に行けるのは武器。", routeMemo:"同型と先行負荷が課題。",
+   step2Marks:{courseFit:"○", paceFit:"△", turnFit:"◎", pressureFit:"×"},
+   step2Comment:"先行再現性は高いが、負荷が重い。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:3, number:5, name:"バリアントバイオ", sexAge:"牡6", jockey:"小沢大仁", handicap:"53.0",
+   prev1:{race:"関門橋S", finish:"17着", class:"芝2000・OP", corner:"⑬⑬⑮⑰"},
+   prev2:{race:"晩秋S", finish:"15着", class:"ダ2100・3勝", corner:"③③③④"},
+   style:"中団", courseMemo:"今回は買い要素が薄い。", routeMemo:"芝→ダも含めて好転材料に乏しい。",
+   step2Marks:{courseFit:"×", paceFit:"×", turnFit:"△", pressureFit:"○"},
+   step2Comment:"消し寄り。",
+   flags:{profileMismatch:true, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:true}},
+  {frame:3, number:6, name:"タイセイミッション", sexAge:"セン5", jockey:"黛弘人", handicap:"55.0",
+   prev1:{race:"和布刈特別", finish:"1着", class:"2勝クラス", corner:"②②②②"},
+   prev2:{race:"由布院特別", finish:"3着", class:"2勝クラス", corner:"①①①①"},
+   style:"先行", courseMemo:"先行持続型で条件自体は合う。", routeMemo:"昇級でも前受け再現性は高い。",
+   step2Marks:{courseFit:"○", paceFit:"◎", turnFit:"◎", pressureFit:"△"},
+   step2Comment:"前に行ける再現性は高いが、先行負荷で絶対視まではしない。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:4, number:7, name:"ウィンドフォール", sexAge:"牡5", jockey:"石橋脩", handicap:"57.0",
+   prev1:{race:"上総S", finish:"13着", class:"3勝クラス", corner:"①①①②"},
+   prev2:{race:"柳都S", finish:"5着", class:"3勝クラス", corner:"②③③③"},
+   style:"逃げ〜先行", courseMemo:"前受けしやすく同距離は合う。", routeMemo:"前走失速でも見直せる形。",
+   step2Marks:{courseFit:"○", paceFit:"△", turnFit:"◎", pressureFit:"△"},
+   step2Comment:"前残り候補。先行争いで消耗しすぎなければ。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:4, number:8, name:"デルアヴァー", sexAge:"牡4", jockey:"荻野極", handicap:"57.0",
+   prev1:{race:"雅S", finish:"8着", class:"3勝クラス", corner:"未確認"},
+   prev2:{race:"3歳上2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認"},
+   style:"好位〜中団", courseMemo:"1800mは合う。クラス慣れで前進余地。", routeMemo:"前走だけで切れない。",
+   step2Marks:{courseFit:"◎", paceFit:"○", turnFit:"○", pressureFit:"◎"},
+   step2Comment:"舞台適性と立ち回りやすさで上位。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:5, number:9, name:"メイショウフジ", sexAge:"セン6", jockey:"大野拓弥", handicap:"56.0",
+   prev1:{race:"河口湖S", finish:"13着", class:"3勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"中団", courseMemo:"近走の強調材料は少ない。", routeMemo:"大きく押し上げにくい。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"△", pressureFit:"○"},
+   step2Comment:"ヒモ穴まで。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:5, number:10, name:"オレデイイノカ", sexAge:"牡8", jockey:"松岡正海", handicap:"53.0",
+   prev1:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"中団〜差し", courseMemo:"一変待ちの側面が強い。", routeMemo:"高齢で積極材料が弱い。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"△", pressureFit:"△"},
+   step2Comment:"上位評価までは届かない。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:true}},
+  {frame:6, number:11, name:"シゲルソロソロ", sexAge:"牝6", jockey:"丹内祐次", handicap:"53.0",
+   prev1:{race:"鳴門S", finish:"5着", class:"ダ1400・3勝", corner:"⑩⑩"},
+   prev2:{race:"羅生門S", finish:"9着", class:"ダ1400・3勝", corner:"⑮⑮"},
+   style:"差し〜追込", courseMemo:"近走1400中心で条件ズレ。", routeMemo:"今回は届き切る形が見えにくい。",
+   step2Marks:{courseFit:"×", paceFit:"×", turnFit:"×", pressureFit:"○"},
+   step2Comment:"今回は条件不向き。",
+   flags:{profileMismatch:true, weakRecent:true, rearOnly:true, thinClassUp:false, routeMismatch:true}},
+  {frame:6, number:12, name:"ラオラシオン", sexAge:"セン5", jockey:"横山琉人", handicap:"56.0",
+   prev1:{race:"4歳以上2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"中団", courseMemo:"中山ダ1800勝ち上がりなら舞台は悪くない。", routeMemo:"昇級でも大崩れまでは見込みにくい。",
+   step2Marks:{courseFit:"○", paceFit:"○", turnFit:"△", pressureFit:"◎"},
+   step2Comment:"相手候補。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:7, number:13, name:"ペイシャモノノフ", sexAge:"牡6", jockey:"佐々木大輔", handicap:"55.0",
+   prev1:{race:"甲南S", finish:"3着", class:"3勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"先行〜好位", courseMemo:"ダ1800で戦えるタイプ。", routeMemo:"前走好走で状態面も悪くない。",
+   step2Marks:{courseFit:"○", paceFit:"○", turnFit:"○", pressureFit:"△"},
+   step2Comment:"相手本線候補。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:7, number:14, name:"タンゴバイラリン", sexAge:"セン5", jockey:"菊沢一樹", handicap:"54.0",
+   prev1:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"後方", courseMemo:"データが薄い中で後方想定なのは割引。", routeMemo:"強く押し上げる材料に乏しい。",
+   step2Marks:{courseFit:"△", paceFit:"×", turnFit:"×", pressureFit:"◎"},
+   step2Comment:"差し込み穴の扱い。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:true, thinClassUp:false, routeMismatch:false}},
+  {frame:8, number:15, name:"トルーマンテソーロ", sexAge:"牡7", jockey:"木幡巧也", handicap:"54.0",
+   prev1:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"前〜好位", courseMemo:"前には行けそうだが外枠込みで過信は禁物。", routeMemo:"押し切り根拠までは弱い。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"○", pressureFit:"△"},
+   step2Comment:"残るなら前残りの形。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:8, number:16, name:"メリークリスマス", sexAge:"牡4", jockey:"三浦皇成", handicap:"56.0",
+   prev1:{race:"2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"好位〜中団", courseMemo:"中山ダ1800で3勝のコース巧者。", routeMemo:"昇級でもコース適性で軽視しにくい。",
+   step2Marks:{courseFit:"◎", paceFit:"○", turnFit:"△", pressureFit:"◎"},
+   step2Comment:"コース適性の軸候補。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}}
 ];
 
-/* =========================
-   functions
-========================= */
+function escapeHtml(value){
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+function markToScore(mark){
+  return mark === "◎" ? 2 : mark === "○" ? 1 : mark === "△" ? 0 : -1;
+}
+
+function getMarkClass(mark){
+  return mark === "◎" ? "mark-2" : mark === "○" ? "mark-1" : mark === "△" ? "mark-0" : "mark--1";
+}
+
 function evaluateStep1Horse(horse){
   const matchedRules = step1Rules.filter(rule => rule.judge(horse));
   return {
@@ -657,44 +571,34 @@ function evaluateStep1Horse(horse){
 }
 
 function getStep1Results(){
-  return horses.map(horse => ({
-    ...horse,
-    step1: evaluateStep1Horse(horse)
-  }));
+  return horses.map(horse => ({ ...horse, step1: evaluateStep1Horse(horse) }));
 }
 
-function markToScore(mark){
-  if(mark === "◎") return 2;
-  if(mark === "○") return 1;
-  if(mark === "△") return 0;
-  if(mark === "×") return -1;
+function compareTieBreak(a,b){
+  const items = [...step2Config.items].sort((x,y) => x.priority - y.priority);
+  for(const item of items){
+    const aScore = markToScore(a.step2Marks[item.key] || "△");
+    const bScore = markToScore(b.step2Marks[item.key] || "△");
+    if(aScore !== bScore) return bScore - aScore;
+  }
   return 0;
+}
+
+function getWeightedTotal(horse){
+  return step2Config.items.reduce((sum,item) => {
+    const raw = markToScore(horse.step2Marks[item.key] || "△");
+    return sum + raw * item.weight;
+  }, 0);
 }
 
 function getStep2ScoredResults(){
   const passed = getStep1Results().filter(horse => horse.step1.isPass);
-  const scored = passed.map(horse => {
-    const breakdown = step2Config.items.map(item => {
-      const mark = horse.step2Marks[item.key] || "△";
-      return {
-        key: item.key,
-        label: item.label,
-        mark,
-        score: markToScore(mark)
-      };
-    });
-    const total = breakdown.reduce((sum, row) => sum + row.score, 0);
-    return {
-      ...horse,
-      breakdown,
-      total
-    };
-  });
+  const scored = passed.map(horse => ({
+    ...horse,
+    total: getWeightedTotal(horse)
+  }));
 
-  scored.sort((a,b) => {
-    if(b.total !== a.total) return b.total - a.total;
-    return compareTieBreak(a,b);
-  });
+  scored.sort((a,b) => b.total !== a.total ? b.total - a.total : compareTieBreak(a,b));
 
   scored.forEach((horse,index) => {
     if(index === 0){
@@ -702,90 +606,195 @@ function getStep2ScoredResults(){
       return;
     }
     const prev = scored[index - 1];
-    const sameTotal = prev.total === horse.total;
-    const sameTie = compareTieBreak(prev,horse) === 0;
-    horse.rank = sameTotal && sameTie ? prev.rank : index + 1;
+    const same = prev.total === horse.total && compareTieBreak(prev,horse) === 0;
+    horse.rank = same ? prev.rank : index + 1;
   });
 
   return scored;
 }
 
-function compareTieBreak(a,b){
-  for(const item of step2Config.items.sort((x,y) => x.priority - y.priority)){
-    const aScore = markToScore(a.step2Marks[item.key] || "△");
-    const bScore = markToScore(b.step2Marks[item.key] || "△");
-    if(aScore !== bScore){
-      return bScore - aScore;
-    }
-  }
-  return 0;
-}
-
 function getFinalResult(step2Results){
   if(step2Results.length === 0){
-    return {
-      label:"見送り",
-      className:"judge-skip",
-      summary:"STEP1通過馬がいないため見送り。"
-    };
+    return { label:"見送り", className:"judge-skip", summary:"STEP1通過馬がいないため見送り。" };
   }
+
   if(step2Results.length === 1){
+    return { label:"買い", className:"judge-buy", summary:"通過馬が1頭のみ。" };
+  }
+
+  const first = step2Results[0];
+  const second = step2Results[1];
+  const third = step2Results[2];
+  const tieTop = first.total === second.total && compareTieBreak(first,second) === 0;
+
+  if(tieTop){
+    return { label:"接戦", className:"judge-close", summary:"1位候補と2位候補が並び、軸固定しにくい。" };
+  }
+
+  const gap12 = first.total - second.total;
+  const gap23 = third ? second.total - third.total : 99;
+
+  if(gap12 >= 3 && gap23 >= 0){
+    return { label:"買い", className:"judge-buy", summary:"1位候補がやや抜け。" };
+  }
+
+  if(gap12 <= 1 && gap23 >= 1){
+    return { label:"接戦", className:"judge-close", summary:"1位候補と2位候補が接近。2頭中心で考えたい。" };
+  }
+
+  if(third && Math.abs(first.total - third.total) <= 2){
+    return { label:"接戦", className:"judge-close", summary:"1〜3位が密集。" };
+  }
+
+  return { label:"見送り", className:"judge-skip", summary:"差が小さく、買い目が広がりやすい。" };
+}
+
+function generateTrifectaTickets(firstGroup, secondGroup, thirdGroup){
+  const set = new Set();
+
+  firstGroup.forEach(a => {
+    secondGroup.forEach(b => {
+      thirdGroup.forEach(c => {
+        const unique = new Set([a,b,c]);
+        if(unique.size !== 3) return;
+        const ticket = [...unique].sort((x,y)=>x-y).join("-");
+        set.add(ticket);
+      });
+    });
+  });
+
+  return [...set].map(ticket => ticket.split("-").map(Number));
+}
+
+function trimThirdGroupToLimit(firstGroup, secondGroup, thirdGroup, maxPoints){
+  let currentThird = [...thirdGroup];
+  let tickets = generateTrifectaTickets(firstGroup, secondGroup, currentThird);
+
+  while(tickets.length > maxPoints && currentThird.length > 3){
+    currentThird.pop();
+    tickets = generateTrifectaTickets(firstGroup, secondGroup, currentThird);
+  }
+
+  return {
+    thirdGroup: currentThird,
+    tickets,
+    count: tickets.length
+  };
+}
+
+function pickNumbers(step2Results, start, end){
+  return step2Results.slice(start, end).map(horse => horse.number);
+}
+
+function getBuyGuide(step2Results){
+  if(step2Results.length < 3){
     return {
-      label:"買い",
-      className:"judge-buy",
-      summary:"通過馬が1頭だけなら買い扱い。"
+      type:"見送り",
+      strategy:"買わない",
+      betStyle:"見送り",
+      firstGroup:[],
+      secondGroup:[],
+      thirdGroup:[],
+      tickets:[],
+      count:0,
+      comment:"通過馬が少なく、フォーメーション向きではない。"
     };
   }
 
   const first = step2Results[0];
   const second = step2Results[1];
   const third = step2Results[2];
+  const gap12 = first.total - second.total;
+  const gap23 = second.total - third.total;
 
-  const topTie = first.total === second.total && compareTieBreak(first,second) === 0;
-  if(topTie){
+  if(gap12 >= 3){
+    const firstGroup = [first.number];
+    const secondGroup = pickNumbers(step2Results, 1, 1 + buyGuideConfig.oneHeadAxisSecondGroupCount);
+    const thirdBase = pickNumbers(step2Results, 1, 1 + buyGuideConfig.oneHeadAxisThirdGroupCount);
+    const trimmed = trimThirdGroupToLimit(firstGroup, secondGroup, thirdBase, buyGuideConfig.maxTrifectaPoints);
+
     return {
-      label:"接戦",
-      className:"judge-close",
-      summary:"1位候補と2位候補が並び、単独視しにくい。"
+      type:"買い（1頭軸）",
+      strategy:"三連複1頭軸フォーメーション",
+      betStyle:"流し",
+      firstGroup,
+      secondGroup,
+      thirdGroup:trimmed.thirdGroup,
+      tickets:trimmed.tickets,
+      count:trimmed.count,
+      comment:"1位候補がやや抜け。2列目は本線、3列目はヒモまで。"
     };
   }
 
-  const firstGap = first.total - second.total;
-  const secondGap = third ? second.total - third.total : 99;
+  if(gap12 <= 1 && gap23 >= 1){
+    const firstGroup = [first.number, second.number];
+    const secondGroup = [first.number, second.number, third.number];
+    const thirdBase = pickNumbers(step2Results, 2, 2 + buyGuideConfig.twoHeadThirdGroupCount);
+    const trimmed = trimThirdGroupToLimit(firstGroup, secondGroup, thirdBase, buyGuideConfig.maxTrifectaPoints);
 
-  if(firstGap >= 2 && secondGap >= 1){
     return {
-      label:"買い",
-      className:"judge-buy",
-      summary:"1位候補がやや抜けている。"
+      type:"買い（2頭中心）",
+      strategy:"三連複2頭中心フォーメーション",
+      betStyle:"2頭中心",
+      firstGroup,
+      secondGroup,
+      thirdGroup:trimmed.thirdGroup,
+      tickets:trimmed.tickets,
+      count:trimmed.count,
+      comment:"上位2頭を本線。3着候補を広めに取る。"
+    };
+  }
+
+  if(Math.abs(first.total - third.total) <= 2){
+    const firstGroup = pickNumbers(step2Results, 0, 3);
+    const secondGroup = pickNumbers(step2Results, 0, 3);
+    const thirdBase = pickNumbers(step2Results, 0, buyGuideConfig.threeHeadThirdGroupCount);
+    const trimmed = trimThirdGroupToLimit(firstGroup, secondGroup, thirdBase, buyGuideConfig.maxTrifectaPoints);
+
+    if(trimmed.count > buyGuideConfig.maxTrifectaPoints || trimmed.thirdGroup.length < 4){
+      return {
+        type:"見送り",
+        strategy:"買わない",
+        betStyle:"見送り",
+        firstGroup:[],
+        secondGroup:[],
+        thirdGroup:[],
+        tickets:[],
+        count:0,
+        comment:"上位が接戦すぎて、無理なく15点以内に整理しづらい。"
+      };
+    }
+
+    return {
+      type:"接戦（3頭中心）",
+      strategy:"三連複3頭中心フォーメーション",
+      betStyle:"BOX寄り",
+      firstGroup,
+      secondGroup,
+      thirdGroup:trimmed.thirdGroup,
+      tickets:trimmed.tickets,
+      count:trimmed.count,
+      comment:"上位3頭中心。順番より組み合わせで拾う。"
     };
   }
 
   return {
-    label:"接戦",
-    className:"judge-close",
-    summary:"上位が密集。抜けた1頭とまでは言いにくい。"
+    type:"見送り",
+    strategy:"買わない",
+    betStyle:"見送り",
+    firstGroup:[],
+    secondGroup:[],
+    thirdGroup:[],
+    tickets:[],
+    count:0,
+    comment:"差が整理しづらく、買い目が広がる。"
   };
-}
-
-function escapeHtml(value){
-  return String(value ?? "")
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;");
-}
-
-function getMarkClass(mark){
-  if(mark === "◎") return "mark-2";
-  if(mark === "○") return "mark-1";
-  if(mark === "△") return "mark-0";
-  return "mark--1";
 }
 
 function renderHero(){
   return `
     <section class="hero">
-      <div class="eyebrow">中山ダ1800 実戦向け / 1ファイル汎用版</div>
+      <div class="eyebrow">中山ダ1800 実戦向け / BUY GUIDE付き汎用版</div>
       <h1 class="title">${escapeHtml(raceMeta.title)}</h1>
       <div class="sub">${escapeHtml(raceMeta.purpose)}</div>
       <div class="meta-grid">
@@ -799,7 +808,7 @@ function renderHero(){
         </div>
         <div class="meta-item">
           <div class="meta-label">馬場</div>
-          <div class="meta-value">${escapeHtml(raceMeta.trackCondition)}</div>
+          <div class="meta-value">${escapeHtml(raceMeta.weather)} / ${escapeHtml(raceMeta.trackCondition)}</div>
         </div>
         <div class="meta-item">
           <div class="meta-label">メモ</div>
@@ -830,18 +839,9 @@ function renderStep1(){
       <div class="card">
         <h2>STEP1 | 強い消し条件で機械的に落とす</h2>
         <div class="stats">
-          <div class="stat">
-            <div class="stat-label">出走頭数</div>
-            <div class="stat-value">${results.length}</div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">消去頭数</div>
-            <div class="stat-value">${cutCount}</div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">通過頭数</div>
-            <div class="stat-value">${passCount}</div>
-          </div>
+          <div class="stat"><div class="stat-label">出走頭数</div><div class="stat-value">${results.length}</div></div>
+          <div class="stat"><div class="stat-label">消去頭数</div><div class="stat-value">${cutCount}</div></div>
+          <div class="stat"><div class="stat-label">通過頭数</div><div class="stat-value">${passCount}</div></div>
         </div>
       </div>
 
@@ -866,22 +866,10 @@ function renderStep1(){
             </div>
 
             <div class="info-grid">
-              <div class="info-box">
-                <div class="info-label">前走</div>
-                <div class="info-value">${escapeHtml(horse.prev1.race)} / ${escapeHtml(horse.prev1.finish)} / ${escapeHtml(horse.prev1.class)}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-label">前走4角</div>
-                <div class="info-value">${escapeHtml(horse.prev1.corner)}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-label">2走前</div>
-                <div class="info-value">${escapeHtml(horse.prev2.race)} / ${escapeHtml(horse.prev2.finish)} / ${escapeHtml(horse.prev2.class)}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-label">2走前4角</div>
-                <div class="info-value">${escapeHtml(horse.prev2.corner)}</div>
-              </div>
+              <div class="info-box"><div class="info-label">前走</div><div class="info-value">${escapeHtml(horse.prev1.race)} / ${escapeHtml(horse.prev1.finish)} / ${escapeHtml(horse.prev1.class)}</div></div>
+              <div class="info-box"><div class="info-label">前走4角</div><div class="info-value">${escapeHtml(horse.prev1.corner)}</div></div>
+              <div class="info-box"><div class="info-label">2走前</div><div class="info-value">${escapeHtml(horse.prev2.race)} / ${escapeHtml(horse.prev2.finish)} / ${escapeHtml(horse.prev2.class)}</div></div>
+              <div class="info-box"><div class="info-label">2走前4角</div><div class="info-value">${escapeHtml(horse.prev2.corner)}</div></div>
             </div>
 
             <ul class="memo-list">
@@ -903,19 +891,14 @@ function renderStep1(){
 
 function renderStep2(){
   const results = getStep2ScoredResults();
+
   return `
     <section id="screen-step2" class="screen">
       <div class="card">
         <h2>STEP2 | 通過馬だけを自動比較</h2>
         <div class="info-grid">
-          <div class="info-box">
-            <div class="info-label">想定ペース</div>
-            <div class="info-value">${escapeHtml(step2Config.paceLabel)}</div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">採用項目</div>
-            <div class="info-value">${step2Config.items.map(item => item.label).join(" / ")}</div>
-          </div>
+          <div class="info-box"><div class="info-label">想定ペース</div><div class="info-value">${escapeHtml(step2Config.paceLabel)}</div></div>
+          <div class="info-box"><div class="info-label">採用項目</div><div class="info-value">${step2Config.items.map(item => item.label).join(" / ")}</div></div>
         </div>
         <div class="note">${escapeHtml(step2Config.paceComment)}</div>
       </div>
@@ -928,9 +911,9 @@ function renderStep2(){
             <div style="text-align:center;">適性</div>
             <div style="text-align:center;">流れ</div>
             <div style="text-align:center;">4角</div>
+            <div style="text-align:center;">負荷</div>
             <div style="text-align:center;">点</div>
           </div>
-
           ${results.map(horse => `
             <div class="row">
               <div class="row-name">
@@ -941,6 +924,7 @@ function renderStep2(){
               <div class="mark ${getMarkClass(horse.step2Marks.courseFit)}">${horse.step2Marks.courseFit}</div>
               <div class="mark ${getMarkClass(horse.step2Marks.paceFit)}">${horse.step2Marks.paceFit}</div>
               <div class="mark ${getMarkClass(horse.step2Marks.turnFit)}">${horse.step2Marks.turnFit}</div>
+              <div class="mark ${getMarkClass(horse.step2Marks.pressureFit)}">${horse.step2Marks.pressureFit}</div>
               <div class="score">${horse.total}</div>
             </div>
           `).join("")}
@@ -950,9 +934,59 @@ function renderStep2(){
   `;
 }
 
+function renderBuyGuide(guide){
+  if(guide.type === "見送り"){
+    return `
+      <div class="card">
+        <h3>BUY GUIDE</h3>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">買い方区分</div><div class="info-value">${escapeHtml(guide.betStyle)}</div></div>
+          <div class="info-box"><div class="info-label">推奨</div><div class="info-value">${escapeHtml(guide.strategy)}</div></div>
+        </div>
+        <div class="note">${escapeHtml(guide.comment)}</div>
+      </div>
+    `;
+  }
+
+  const preview = guide.tickets.slice(0, 8).map(ticket => ticket.join("-"));
+
+  return `
+    <div class="card">
+      <h3>BUY GUIDE</h3>
+      <div class="guide-grid">
+        <div class="info-box"><div class="info-label">型</div><div class="info-value">${escapeHtml(guide.type)}</div></div>
+        <div class="info-box"><div class="info-label">買い方区分</div><div class="info-value">${escapeHtml(guide.betStyle)}</div></div>
+        <div class="info-box"><div class="info-label">推奨券種</div><div class="info-value">${escapeHtml(guide.strategy)}</div></div>
+        <div class="info-box"><div class="info-label">1列目</div><div class="info-value">${guide.firstGroup.join(", ")}</div></div>
+        <div class="info-box"><div class="info-label">2列目</div><div class="info-value">${guide.secondGroup.join(", ")}</div></div>
+        <div class="info-box"><div class="info-label">3列目</div><div class="info-value">${guide.thirdGroup.join(", ")}</div></div>
+        <div class="info-box"><div class="info-label">点数</div><div class="info-value">${guide.count}点</div></div>
+      </div>
+      <div class="note">${escapeHtml(guide.comment)}</div>
+      <ul class="combo-list">
+        <li>フォーメーション候補：三連複 ${guide.firstGroup.join(",")} - ${guide.secondGroup.join(",")} - ${guide.thirdGroup.join(",")}</li>
+        <li>買い目例（先頭8点まで表示）：${preview.join(" / ")}</li>
+      </ul>
+    </div>
+  `;
+}
+
+function renderReviewSection(){
+  if(!raceMeta.showReviewSection) return "";
+
+  return `
+    <div class="card">
+      <h3>実際の結果メモ</h3>
+      <ul class="memo-list">${raceMeta.actualResultTop3.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <div class="note">この欄は振り返り用。別レースへ流用するときは差し替えまたはOFFにして使う。</div>
+    </div>
+  `;
+}
+
 function renderResult(){
   const step2Results = getStep2ScoredResults();
   const finalResult = getFinalResult(step2Results);
+  const guide = getBuyGuide(step2Results);
   const top3 = step2Results.slice(0,3);
 
   return `
@@ -961,46 +995,27 @@ function renderResult(){
         <div class="winner">
           <div class="winner-small">1位候補</div>
           <div class="winner-big">${top3[0] ? `${top3[0].number}. ${escapeHtml(top3[0].name)}` : "該当なし"}</div>
-          <div class="note" style="margin-top:8px;">${top3[0] ? escapeHtml(top3[0].step2Comment) : "通過馬なし"}</div>
+          <div class="note">${top3[0] ? escapeHtml(top3[0].step2Comment) : "通過馬なし"}</div>
         </div>
 
         <div class="info-grid">
-          <div class="info-box">
-            <div class="info-label">2位候補</div>
-            <div class="info-value">${top3[1] ? `${top3[1].number}. ${escapeHtml(top3[1].name)}` : "該当なし"}</div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">3位候補</div>
-            <div class="info-value">${top3[2] ? `${top3[2].number}. ${escapeHtml(top3[2].name)}` : "該当なし"}</div>
-          </div>
+          <div class="info-box"><div class="info-label">2位候補</div><div class="info-value">${top3[1] ? `${top3[1].number}. ${escapeHtml(top3[1].name)}` : "該当なし"}</div></div>
+          <div class="info-box"><div class="info-label">3位候補</div><div class="info-value">${top3[2] ? `${top3[2].number}. ${escapeHtml(top3[2].name)}` : "該当なし"}</div></div>
         </div>
 
         <div class="judge ${finalResult.className}">${finalResult.label}</div>
         <div class="note">${escapeHtml(finalResult.summary)}</div>
       </div>
 
-      <div class="card">
-        <h3>最終メモ</h3>
-        <ul class="memo-list">
-          <li>コース適性は最上位で評価。ただし単独ではなく、前受け再現性とセットで見る。</li>
-          <li>前に行ける馬が多く、逃げ専用型の一本かぶりは避ける。</li>
-          <li>今回の自動比較では、デルアヴァー、タイセイミッション、メリークリスマスを上位に寄せる設計。</li>
-          <li>直前の馬体重・気配・オッズで最終判断を微調整する前提。</li>
-        </ul>
-      </div>
+      ${renderBuyGuide(guide)}
+      ${renderReviewSection()}
     </section>
   `;
 }
 
 function renderApp(){
   const app = document.getElementById("app");
-  app.innerHTML = `
-    ${renderHero()}
-    ${renderTabs()}
-    ${renderStep1()}
-    ${renderStep2()}
-    ${renderResult()}
-  `;
+  app.innerHTML = `${renderHero()}${renderTabs()}${renderStep1()}${renderStep2()}${renderResult()}`;
   setupTabs();
 }
 
@@ -1016,10 +1031,8 @@ function setupTabs(){
     button.addEventListener("click", () => {
       const target = button.dataset.screen;
       buttons.forEach(btn => btn.classList.toggle("active", btn === button));
-      Object.keys(screens).forEach(key => {
-        screens[key].classList.toggle("active", key === target);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      Object.keys(screens).forEach(key => screens[key].classList.toggle("active", key === target));
+      window.scrollTo({ top:0, behavior:"smooth" });
     });
   });
 }
