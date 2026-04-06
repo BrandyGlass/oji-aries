@@ -1,110 +1,1090 @@
-.step2-card-list{
-  display:grid;
-  gap:12px;
-}
-
-.step2-card{
-  background:var(--panel2);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:14px;
-}
-
-.step2-top{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:12px;
-}
-
-.step2-name{
-  min-width:0;
-  flex:1;
-}
-
-.step2-name strong{
-  display:block;
-  font-size:18px;
-  line-height:1.35;
-  margin-bottom:4px;
-}
-
-.step2-sub{
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.6;
-}
-
-.step2-rank-box{
-  flex-shrink:0;
-  min-width:64px;
-  text-align:right;
-}
-
-.step2-rank{
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:4px;
-}
-
-.step2-score{
-  font-size:28px;
-  font-weight:900;
-  line-height:1;
-}
-
-.step2-marks{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin-bottom:12px;
-}
-
-.step2-mark-box{
-  background:rgba(255,255,255,.03);
-  border:1px solid rgba(255,255,255,.06);
-  border-radius:14px;
-  padding:10px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-.step2-mark-label{
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.4;
-}
-
-.step2-comment{
-  font-size:13px;
-  line-height:1.7;
-  color:#dfe8ff;
-}
-
-@media (max-width:640px){
-  .step2-top{
-    align-items:center;
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>中山ダ1800 分析サイト | 2026/04/05 アリエスステークス</title>
+<style>
+  :root{
+    --bg:#0a0f1d;
+    --panel:#121a2d;
+    --panel2:#19233b;
+    --line:#2a3658;
+    --text:#edf2ff;
+    --muted:#9aacd1;
+    --accent:#58c6ff;
+    --accent2:#7d6bff;
+    --good:#19c37d;
+    --warn:#f59e0b;
+    --bad:#ef476f;
+    --shadow:0 12px 30px rgba(0,0,0,.28);
+    --radius:18px;
   }
-
-  .step2-name strong{
-    font-size:17px;
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;
+    padding:0;
+    background:linear-gradient(180deg,#08101d,#0c1430);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Segoe UI",sans-serif;
+    -webkit-text-size-adjust:100%;
   }
-
-  .step2-score{
-    font-size:26px;
+  body{
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
-
-  .step2-marks{
+  .app{
+    max-width:920px;
+    margin:0 auto;
+    padding:16px 14px 36px;
+  }
+  .hero{
+    background:linear-gradient(135deg,rgba(88,198,255,.16),rgba(125,107,255,.15));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:24px;
+    padding:18px 16px;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+  .eyebrow{
+    color:var(--accent);
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.08em;
+    margin-bottom:8px;
+  }
+  .title{
+    margin:0;
+    font-size:24px;
+    line-height:1.35;
+    font-weight:800;
+  }
+  .sub{
+    margin-top:10px;
+    color:var(--muted);
+    line-height:1.6;
+    font-size:13px;
+  }
+  .meta-grid{
+    display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin-top:14px;
   }
-
-  .step2-mark-box{
-    padding:9px;
+  .meta-item{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:14px;
+    padding:10px 12px;
   }
-
-  .step2-mark-label{
+  .meta-label{
     font-size:11px;
+    color:var(--muted);
+    margin-bottom:4px;
   }
+  .meta-value{
+    font-size:14px;
+    font-weight:700;
+    line-height:1.5;
+  }
+  .tabs{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin:14px 0 16px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    padding-top:8px;
+    backdrop-filter:blur(8px);
+  }
+  .tab-btn{
+    min-height:48px;
+    border:none;
+    border-radius:14px;
+    background:var(--panel);
+    color:var(--text);
+    font-size:14px;
+    font-weight:800;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;
+    border-color:transparent;
+  }
+  .screen{display:none}
+  .screen.active{display:block}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+  .card h2,.card h3{
+    margin:0 0 10px;
+    font-size:18px;
+  }
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+  .stat{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px;
+  }
+  .stat-label{
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:6px;
+  }
+  .stat-value{
+    font-size:24px;
+    font-weight:900;
+  }
+  .rule-list,.memo-list{
+    margin:0;
+    padding-left:18px;
+    line-height:1.7;
+  }
+  .horse-list{
+    display:grid;
+    gap:10px;
+  }
+  .horse-card{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+  }
+  .horse-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .horse-name{
+    font-size:17px;
+    font-weight:900;
+    line-height:1.35;
+    margin:0;
+  }
+  .horse-sub{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:4px;
+    line-height:1.5;
+  }
+  .badge-wrap{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:0 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .badge-pass{
+    background:rgba(25,195,125,.12);
+    color:#85f4ba;
+    border-color:rgba(25,195,125,.28);
+  }
+  .badge-cut{
+    background:rgba(239,71,111,.12);
+    color:#ff9cb4;
+    border-color:rgba(239,71,111,.28);
+  }
+  .info-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .info-box{
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    padding:10px;
+  }
+  .info-label{
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:4px;
+  }
+  .info-value{
+    font-size:13px;
+    line-height:1.55;
+    font-weight:700;
+  }
+  .step2-card-list{
+    display:grid;
+    gap:12px;
+  }
+  .step2-card{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;
+  }
+  .step2-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .step2-name{
+    min-width:0;
+    flex:1;
+  }
+  .step2-name strong{
+    display:block;
+    font-size:18px;
+    line-height:1.35;
+    margin-bottom:4px;
+  }
+  .step2-sub{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .step2-rank-box{
+    flex-shrink:0;
+    min-width:64px;
+    text-align:right;
+  }
+  .step2-rank{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+  .step2-score{
+    font-size:28px;
+    font-weight:900;
+    line-height:1;
+  }
+  .step2-marks{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .step2-mark-box{
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:14px;
+    padding:10px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .step2-mark-label{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.4;
+  }
+  .step2-comment{
+    font-size:13px;
+    line-height:1.7;
+    color:#dfe8ff;
+  }
+  .mark{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+    font-weight:900;
+    margin:0 auto;
+    border:1px solid var(--line);
+    background:#101729;
+  }
+  .mark-2{color:#85f4ba;border-color:rgba(25,195,125,.28)}
+  .mark-1{color:#9de8ff;border-color:rgba(88,198,255,.28)}
+  .mark-0{color:#ffd38a;border-color:rgba(245,158,11,.28)}
+  .mark--1{color:#ff9cb4;border-color:rgba(239,71,111,.28)}
+  .winner{
+    background:linear-gradient(135deg,rgba(88,198,255,.15),rgba(125,107,255,.12));
+    border:1px solid rgba(88,198,255,.18);
+    border-radius:18px;
+    padding:16px;
+    margin-bottom:12px;
+  }
+  .winner-small{
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:6px;
+  }
+  .winner-big{
+    font-size:28px;
+    font-weight:900;
+    line-height:1.3;
+  }
+  .judge{
+    margin-top:12px;
+    min-height:72px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    font-weight:900;
+  }
+  .judge-buy{
+    background:rgba(25,195,125,.12);
+    color:#85f4ba;
+    border:1px solid rgba(25,195,125,.28);
+  }
+  .judge-close{
+    background:rgba(245,158,11,.12);
+    color:#ffd38a;
+    border:1px solid rgba(245,158,11,.28);
+  }
+  .judge-skip{
+    background:rgba(239,71,111,.12);
+    color:#ff9cb4;
+    border:1px solid rgba(239,71,111,.28);
+  }
+  .note{
+    margin-top:10px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+  }
+  .guide-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+  }
+  .combo-list{
+    margin:10px 0 0;
+    padding-left:18px;
+    font-size:13px;
+    line-height:1.7;
+    color:#dfe8ff;
+  }
+  @media (max-width:640px){
+    .title{font-size:22px}
+    .guide-grid{grid-template-columns:1fr}
+    .step2-top{
+      align-items:center;
+    }
+    .step2-name strong{
+      font-size:17px;
+    }
+    .step2-score{
+      font-size:26px;
+    }
+    .step2-marks{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .step2-mark-box{
+      padding:9px;
+    }
+    .step2-mark-label{
+      font-size:11px;
+    }
+    .mark{
+      width:38px;
+      height:38px;
+      font-size:18px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+
+<script>
+const raceMeta = {
+  title: "中山ダート1800 2026.4.5 10R アリエスステークス",
+  date: "2026年4月5日（日）",
+  racecourse: "中山",
+  raceNumber: "10R",
+  surface: "ダート",
+  direction: "右",
+  distance: "1800m",
+  fieldSize: 16,
+  className: "4歳以上3勝クラス",
+  condition: "（混合）[指定] ハンデ",
+  weather: "曇",
+  trackCondition: "重",
+  purpose: "中山ダ1800で買える馬だけを絞り、買い方まで整理する自分用サイト",
+  sourceMemo: "前走・2走前・4角位置は確認できた範囲を反映。残る箇所のみ未確認。",
+  showReviewSection: true,
+  actualResultTop3: ["1着 16 メリークリスマス", "2着 7 ウィンドフォール", "3着 8 デルアヴァー"]
+};
+
+const step1Rules = [
+  { key:"profileMismatch", label:"芝中心・短距離寄りで、今回の中山ダ1800に直結しにくい近走なら消し", judge:(horse)=>horse.flags.profileMismatch === true },
+  { key:"weakRecent", label:"近2走の内容が弱く、今回条件で前進材料が薄いなら消し", judge:(horse)=>horse.flags.weakRecent === true },
+  { key:"rearOnly", label:"近2走とも4角が後ろ寄りで、立ち回り再現性が低いなら消し", judge:(horse)=>horse.flags.rearOnly === true },
+  { key:"thinClassUp", label:"昇級初戦で、前走内容やコース適性の裏付けが弱いなら消し", judge:(horse)=>horse.flags.thinClassUp === true },
+  { key:"routeMismatch", label:"ローテ・距離替わり・脚質のズレが重なっているなら消し", judge:(horse)=>horse.flags.routeMismatch === true }
+];
+
+const step2Config = {
+  paceLabel: "ミドル〜やや速め想定",
+  paceComment: "前に行きたい馬が数頭いて、前受けの価値は高いが、逃げ専用型は運びやすさを失いやすい。",
+  items: [
+    { key:"courseFit", label:"コース距離適性", priority:1, weight:2, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} },
+    { key:"paceFit", label:"流れ×脚質", priority:2, weight:2, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} },
+    { key:"turnFit", label:"先行力・4角位置再現性", priority:3, weight:1, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} },
+    { key:"positionEaseFit", label:"運びやすさ", priority:4, weight:1, scoreMap:{"◎":2,"○":1,"△":0,"×":-1} }
+  ]
+};
+
+const buyGuideConfig = {
+  maxTrifectaPoints: 15,
+  maxBoxHorses: 3,
+  oneHeadAxisSecondGroupCount: 3,
+  oneHeadAxisThirdGroupCount: 5,
+  twoHeadThirdGroupCount: 4,
+  threeHeadThirdGroupCount: 6
+};
+
+const horses = [
+  {frame:1, number:1, name:"グレイテストソング", sexAge:"牡4", jockey:"国分恭介", handicap:"55.0",
+   prev1:{race:"アレキS", finish:"10着", class:"3勝クラス", corner:"⑫⑫⑬⑪"},
+   prev2:{race:"市川S", finish:"9着", class:"3勝クラス", corner:"⑦⑦⑧⑤"},
+   style:"前〜好位", courseMemo:"中山ダ1800経験はあるが、現級では押し切り材料が弱い。", routeMemo:"近2走とも内容は地味。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"○", positionEaseFit:"△"},
+   step2Comment:"前受けはできるが、上位争いの押し切りまでは強くない。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:1, number:2, name:"ラテラルシンキング", sexAge:"牡6", jockey:"石川裕紀人", handicap:"54.0",
+   prev1:{race:"節分S", finish:"12着", class:"芝1400・3勝", corner:"⑪⑥"},
+   prev2:{race:"奥多摩S", finish:"11着", class:"芝1400・3勝", corner:"⑫⑪"},
+   style:"差し", courseMemo:"芝短距離寄りで今回条件に直結しにくい。", routeMemo:"プロファイルのズレが大きい。",
+   step2Marks:{courseFit:"×", paceFit:"×", turnFit:"×", positionEaseFit:"△"},
+   step2Comment:"今回は条件不向き。",
+   flags:{profileMismatch:true, weakRecent:true, rearOnly:true, thinClassUp:false, routeMismatch:true}},
+  {frame:2, number:3, name:"レッドラパルマ", sexAge:"セン7", jockey:"柴田善臣", handicap:"55.0",
+   prev1:{race:"晩秋S", finish:"16着", class:"ダ2100・3勝", corner:"③③③⑩"},
+   prev2:{race:"報知杯大雪H", finish:"13着", class:"ダ1700・3勝", corner:"⑨⑨⑧⑨"},
+   style:"中団", courseMemo:"舞台適性そのものはゼロではないが、近走内容は重い。", routeMemo:"近走で前進材料が薄い。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"△", positionEaseFit:"○"},
+   step2Comment:"相手までなら。強くは買いにくい。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:2, number:4, name:"クロースコンバット", sexAge:"牡7", jockey:"原優介", handicap:"57.0",
+   prev1:{race:"豊前S", finish:"9着", class:"3勝クラス", corner:"①①①①"},
+   prev2:{race:"奥羽S", finish:"3着", class:"3勝クラス", corner:"④④④③"},
+   style:"逃げ〜先行", courseMemo:"前に行けるのは武器。", routeMemo:"同型と先行争いが課題。",
+   step2Marks:{courseFit:"○", paceFit:"△", turnFit:"◎", positionEaseFit:"×"},
+   step2Comment:"先行再現性は高いが、運びやすさが低い。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:3, number:5, name:"バリアントバイオ", sexAge:"牡6", jockey:"小沢大仁", handicap:"53.0",
+   prev1:{race:"関門橋S", finish:"17着", class:"芝2000・OP", corner:"⑬⑬⑮⑰"},
+   prev2:{race:"晩秋S", finish:"15着", class:"ダ2100・3勝", corner:"③③③④"},
+   style:"中団", courseMemo:"今回は買い要素が薄い。", routeMemo:"芝→ダも含めて好転材料に乏しい。",
+   step2Marks:{courseFit:"×", paceFit:"×", turnFit:"△", positionEaseFit:"○"},
+   step2Comment:"消し寄り。",
+   flags:{profileMismatch:true, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:true}},
+  {frame:3, number:6, name:"タイセイミッション", sexAge:"セン5", jockey:"黛弘人", handicap:"55.0",
+   prev1:{race:"和布刈特別", finish:"1着", class:"2勝クラス", corner:"②②②②"},
+   prev2:{race:"由布院特別", finish:"3着", class:"2勝クラス", corner:"①①①①"},
+   style:"先行", courseMemo:"先行持続型で条件自体は合う。", routeMemo:"昇級でも前受け再現性は高い。",
+   step2Marks:{courseFit:"○", paceFit:"◎", turnFit:"◎", positionEaseFit:"△"},
+   step2Comment:"前に行ける再現性は高いが、運びやすさで絶対視まではしない。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:4, number:7, name:"ウィンドフォール", sexAge:"牡5", jockey:"石橋脩", handicap:"57.0",
+   prev1:{race:"上総S", finish:"13着", class:"3勝クラス", corner:"①①①②"},
+   prev2:{race:"柳都S", finish:"5着", class:"3勝クラス", corner:"②③③③"},
+   style:"逃げ〜先行", courseMemo:"前受けしやすく同距離は合う。", routeMemo:"前走失速でも見直せる形。",
+   step2Marks:{courseFit:"○", paceFit:"△", turnFit:"◎", positionEaseFit:"△"},
+   step2Comment:"前残り候補。運びやすさが残るなら粘れる。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:4, number:8, name:"デルアヴァー", sexAge:"牡4", jockey:"荻野極", handicap:"57.0",
+   prev1:{race:"雅S", finish:"8着", class:"3勝クラス", corner:"未確認"},
+   prev2:{race:"3歳上2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認"},
+   style:"好位〜中団", courseMemo:"1800mは合う。クラス慣れで前進余地。", routeMemo:"前走だけで切れない。",
+   step2Marks:{courseFit:"◎", paceFit:"○", turnFit:"○", positionEaseFit:"◎"},
+   step2Comment:"舞台適性と立ち回りやすさで上位。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:5, number:9, name:"メイショウフジ", sexAge:"セン6", jockey:"大野拓弥", handicap:"56.0",
+   prev1:{race:"河口湖S", finish:"13着", class:"3勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"中団", courseMemo:"近走の強調材料は少ない。", routeMemo:"大きく押し上げにくい。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"△", positionEaseFit:"○"},
+   step2Comment:"ヒモ穴まで。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:5, number:10, name:"オレデイイノカ", sexAge:"牡8", jockey:"松岡正海", handicap:"53.0",
+   prev1:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"中団〜差し", courseMemo:"一変待ちの側面が強い。", routeMemo:"高齢で積極材料が弱い。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"△", positionEaseFit:"△"},
+   step2Comment:"上位評価までは届かない。",
+   flags:{profileMismatch:false, weakRecent:true, rearOnly:false, thinClassUp:false, routeMismatch:true}},
+  {frame:6, number:11, name:"シゲルソロソロ", sexAge:"牝6", jockey:"丹内祐次", handicap:"53.0",
+   prev1:{race:"鳴門S", finish:"5着", class:"ダ1400・3勝", corner:"⑩⑩"},
+   prev2:{race:"羅生門S", finish:"9着", class:"ダ1400・3勝", corner:"⑮⑮"},
+   style:"差し〜追込", courseMemo:"近走1400中心で条件ズレ。", routeMemo:"今回は届き切る形が見えにくい。",
+   step2Marks:{courseFit:"×", paceFit:"×", turnFit:"×", positionEaseFit:"○"},
+   step2Comment:"今回は条件不向き。",
+   flags:{profileMismatch:true, weakRecent:true, rearOnly:true, thinClassUp:false, routeMismatch:true}},
+  {frame:6, number:12, name:"ラオラシオン", sexAge:"セン5", jockey:"横山琉人", handicap:"56.0",
+   prev1:{race:"4歳以上2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"中団", courseMemo:"中山ダ1800勝ち上がりなら舞台は悪くない。", routeMemo:"昇級でも大崩れまでは見込みにくい。",
+   step2Marks:{courseFit:"○", paceFit:"○", turnFit:"△", positionEaseFit:"◎"},
+   step2Comment:"相手候補。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:7, number:13, name:"ペイシャモノノフ", sexAge:"牡6", jockey:"佐々木大輔", handicap:"55.0",
+   prev1:{race:"甲南S", finish:"3着", class:"3勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"先行〜好位", courseMemo:"ダ1800で戦えるタイプ。", routeMemo:"前走好走で状態面も悪くない。",
+   step2Marks:{courseFit:"○", paceFit:"○", turnFit:"○", positionEaseFit:"△"},
+   step2Comment:"相手本線候補。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:7, number:14, name:"タンゴバイラリン", sexAge:"セン5", jockey:"菊沢一樹", handicap:"54.0",
+   prev1:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"後方", courseMemo:"データが薄い中で後方想定なのは割引。", routeMemo:"強く押し上げる材料に乏しい。",
+   step2Marks:{courseFit:"△", paceFit:"×", turnFit:"×", positionEaseFit:"◎"},
+   step2Comment:"差し込み穴の扱い。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:true, thinClassUp:false, routeMismatch:false}},
+  {frame:8, number:15, name:"トルーマンテソーロ", sexAge:"牡7", jockey:"木幡巧也", handicap:"54.0",
+   prev1:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"前〜好位", courseMemo:"前には行けそうだが外枠込みで過信は禁物。", routeMemo:"押し切り根拠までは弱い。",
+   step2Marks:{courseFit:"△", paceFit:"△", turnFit:"○", positionEaseFit:"△"},
+   step2Comment:"残るなら前残りの形。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}},
+  {frame:8, number:16, name:"メリークリスマス", sexAge:"牡4", jockey:"三浦皇成", handicap:"56.0",
+   prev1:{race:"2勝クラス", finish:"1着", class:"2勝クラス", corner:"未確認"},
+   prev2:{race:"未確認", finish:"未確認", class:"未確認", corner:"未確認"},
+   style:"好位〜中団", courseMemo:"中山ダ1800で3勝のコース巧者。", routeMemo:"昇級でもコース適性で軽視しにくい。",
+   step2Marks:{courseFit:"◎", paceFit:"○", turnFit:"△", positionEaseFit:"◎"},
+   step2Comment:"コース適性の軸候補。",
+   flags:{profileMismatch:false, weakRecent:false, rearOnly:false, thinClassUp:false, routeMismatch:false}}
+];
+
+function escapeHtml(value){
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
 }
+
+function markToScore(mark){
+  return mark === "◎" ? 2 : mark === "○" ? 1 : mark === "△" ? 0 : -1;
+}
+
+function getMarkClass(mark){
+  return mark === "◎" ? "mark-2" : mark === "○" ? "mark-1" : mark === "△" ? "mark-0" : "mark--1";
+}
+
+function evaluateStep1Horse(horse){
+  const matchedRules = step1Rules.filter(rule => rule.judge(horse));
+  return {
+    isPass: matchedRules.length === 0,
+    matchedRules
+  };
+}
+
+function getStep1Results(){
+  return horses.map(horse => ({ ...horse, step1: evaluateStep1Horse(horse) }));
+}
+
+function compareTieBreak(a,b){
+  const items = [...step2Config.items].sort((x,y) => x.priority - y.priority);
+  for(const item of items){
+    const aScore = markToScore(a.step2Marks[item.key] || "△");
+    const bScore = markToScore(b.step2Marks[item.key] || "△");
+    if(aScore !== bScore) return bScore - aScore;
+  }
+  return 0;
+}
+
+function getWeightedTotal(horse){
+  return step2Config.items.reduce((sum,item) => {
+    const raw = markToScore(horse.step2Marks[item.key] || "△");
+    return sum + raw * item.weight;
+  }, 0);
+}
+
+function getStep2ScoredResults(){
+  const passed = getStep1Results().filter(horse => horse.step1.isPass);
+  const scored = passed.map(horse => ({
+    ...horse,
+    total: getWeightedTotal(horse)
+  }));
+
+  scored.sort((a,b) => b.total !== a.total ? b.total - a.total : compareTieBreak(a,b));
+
+  scored.forEach((horse,index) => {
+    if(index === 0){
+      horse.rank = 1;
+      return;
+    }
+    const prev = scored[index - 1];
+    const same = prev.total === horse.total && compareTieBreak(prev,horse) === 0;
+    horse.rank = same ? prev.rank : index + 1;
+  });
+
+  return scored;
+}
+
+function getFinalResult(step2Results){
+  if(step2Results.length === 0){
+    return { label:"見送り", className:"judge-skip", summary:"STEP1通過馬がいないため見送り。" };
+  }
+
+  if(step2Results.length === 1){
+    return { label:"買い", className:"judge-buy", summary:"通過馬が1頭のみ。" };
+  }
+
+  const first = step2Results[0];
+  const second = step2Results[1];
+  const third = step2Results[2];
+  const tieTop = first.total === second.total && compareTieBreak(first,second) === 0;
+
+  if(tieTop){
+    return { label:"接戦", className:"judge-close", summary:"1位候補と2位候補が並び、軸固定しにくい。" };
+  }
+
+  const gap12 = first.total - second.total;
+  const gap23 = third ? second.total - third.total : 99;
+
+  if(gap12 >= 3 && gap23 >= 0){
+    return { label:"買い", className:"judge-buy", summary:"1位候補がやや抜け。" };
+  }
+
+  if(gap12 <= 1 && gap23 >= 1){
+    return { label:"接戦", className:"judge-close", summary:"1位候補と2位候補が接近。2頭中心で考えたい。" };
+  }
+
+  if(third && Math.abs(first.total - third.total) <= 2){
+    return { label:"接戦", className:"judge-close", summary:"1〜3位が密集。" };
+  }
+
+  return { label:"見送り", className:"judge-skip", summary:"差が小さく、買い目が広がりやすい。" };
+}
+
+function generateTrifectaTickets(firstGroup, secondGroup, thirdGroup){
+  const set = new Set();
+
+  firstGroup.forEach(a => {
+    secondGroup.forEach(b => {
+      thirdGroup.forEach(c => {
+        const unique = new Set([a,b,c]);
+        if(unique.size !== 3) return;
+        const ticket = [...unique].sort((x,y)=>x-y).join("-");
+        set.add(ticket);
+      });
+    });
+  });
+
+  return [...set].map(ticket => ticket.split("-").map(Number));
+}
+
+function trimThirdGroupToLimit(firstGroup, secondGroup, thirdGroup, maxPoints){
+  let currentThird = [...thirdGroup];
+  let tickets = generateTrifectaTickets(firstGroup, secondGroup, currentThird);
+
+  while(tickets.length > maxPoints && currentThird.length > 3){
+    currentThird.pop();
+    tickets = generateTrifectaTickets(firstGroup, secondGroup, currentThird);
+  }
+
+  return {
+    thirdGroup: currentThird,
+    tickets,
+    count: tickets.length
+  };
+}
+
+function pickNumbers(step2Results, start, end){
+  return step2Results.slice(start, end).map(horse => horse.number);
+}
+
+function getBuyGuide(step2Results){
+  if(step2Results.length < 3){
+    return {
+      type:"見送り",
+      strategy:"買わない",
+      betStyle:"見送り",
+      firstGroup:[],
+      secondGroup:[],
+      thirdGroup:[],
+      tickets:[],
+      count:0,
+      comment:"通過馬が少なく、フォーメーション向きではない。"
+    };
+  }
+
+  const first = step2Results[0];
+  const second = step2Results[1];
+  const third = step2Results[2];
+  const gap12 = first.total - second.total;
+  const gap23 = second.total - third.total;
+
+  if(gap12 >= 3){
+    const firstGroup = [first.number];
+    const secondGroup = pickNumbers(step2Results, 1, 1 + buyGuideConfig.oneHeadAxisSecondGroupCount);
+    const thirdBase = pickNumbers(step2Results, 1, 1 + buyGuideConfig.oneHeadAxisThirdGroupCount);
+    const trimmed = trimThirdGroupToLimit(firstGroup, secondGroup, thirdBase, buyGuideConfig.maxTrifectaPoints);
+
+    return {
+      type:"買い（1頭軸）",
+      strategy:"三連複1頭軸フォーメーション",
+      betStyle:"流し",
+      firstGroup,
+      secondGroup,
+      thirdGroup:trimmed.thirdGroup,
+      tickets:trimmed.tickets,
+      count:trimmed.count,
+      comment:"1位候補がやや抜け。2列目は本線、3列目はヒモまで。"
+    };
+  }
+
+  if(gap12 <= 1 && gap23 >= 1){
+    const firstGroup = [first.number, second.number];
+    const secondGroup = [first.number, second.number, third.number];
+    const thirdBase = pickNumbers(step2Results, 2, 2 + buyGuideConfig.twoHeadThirdGroupCount);
+    const trimmed = trimThirdGroupToLimit(firstGroup, secondGroup, thirdBase, buyGuideConfig.maxTrifectaPoints);
+
+    return {
+      type:"買い（2頭中心）",
+      strategy:"三連複2頭中心フォーメーション",
+      betStyle:"2頭中心",
+      firstGroup,
+      secondGroup,
+      thirdGroup:trimmed.thirdGroup,
+      tickets:trimmed.tickets,
+      count:trimmed.count,
+      comment:"上位2頭を本線。3着候補を広めに取る。"
+    };
+  }
+
+  if(Math.abs(first.total - third.total) <= 2){
+    const firstGroup = pickNumbers(step2Results, 0, 3);
+    const secondGroup = pickNumbers(step2Results, 0, 3);
+    const thirdBase = pickNumbers(step2Results, 0, buyGuideConfig.threeHeadThirdGroupCount);
+    const trimmed = trimThirdGroupToLimit(firstGroup, secondGroup, thirdBase, buyGuideConfig.maxTrifectaPoints);
+
+    if(trimmed.count > buyGuideConfig.maxTrifectaPoints || trimmed.thirdGroup.length < 4){
+      return {
+        type:"見送り",
+        strategy:"買わない",
+        betStyle:"見送り",
+        firstGroup:[],
+        secondGroup:[],
+        thirdGroup:[],
+        tickets:[],
+        count:0,
+        comment:"上位が接戦すぎて、無理なく15点以内に整理しづらい。"
+      };
+    }
+
+    return {
+      type:"接戦（3頭中心）",
+      strategy:"三連複3頭中心フォーメーション",
+      betStyle:"BOX寄り",
+      firstGroup,
+      secondGroup,
+      thirdGroup:trimmed.thirdGroup,
+      tickets:trimmed.tickets,
+      count:trimmed.count,
+      comment:"上位3頭中心。順番より組み合わせで拾う。"
+    };
+  }
+
+  return {
+    type:"見送り",
+    strategy:"買わない",
+    betStyle:"見送り",
+    firstGroup:[],
+    secondGroup:[],
+    thirdGroup:[],
+    tickets:[],
+    count:0,
+    comment:"差が整理しづらく、買い目が広がる。"
+  };
+}
+
+function renderHero(){
+  return `
+    <section class="hero">
+      <div class="eyebrow">中山ダ1800 実戦向け / BUY GUIDE付き汎用版</div>
+      <h1 class="title">${escapeHtml(raceMeta.title)}</h1>
+      <div class="sub">${escapeHtml(raceMeta.purpose)}</div>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">開催情報</div>
+          <div class="meta-value">${escapeHtml(raceMeta.date)} / ${escapeHtml(raceMeta.racecourse)} ${escapeHtml(raceMeta.raceNumber)}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">条件</div>
+          <div class="meta-value">${escapeHtml(raceMeta.surface)} ${escapeHtml(raceMeta.direction)} ${escapeHtml(raceMeta.distance)} / ${escapeHtml(raceMeta.className)}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">馬場</div>
+          <div class="meta-value">${escapeHtml(raceMeta.weather)} / ${escapeHtml(raceMeta.trackCondition)}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">メモ</div>
+          <div class="meta-value">${escapeHtml(raceMeta.sourceMemo)}</div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderTabs(){
+  return `
+    <nav class="tabs" aria-label="画面切り替え">
+      <button class="tab-btn active" data-screen="step1">STEP1</button>
+      <button class="tab-btn" data-screen="step2">STEP2</button>
+      <button class="tab-btn" data-screen="result">RESULT</button>
+    </nav>
+  `;
+}
+
+function renderStep1(){
+  const results = getStep1Results();
+  const passCount = results.filter(item => item.step1.isPass).length;
+  const cutCount = results.length - passCount;
+
+  return `
+    <section id="screen-step1" class="screen active">
+      <div class="card">
+        <h2>STEP1 | 強い消し条件で機械的に落とす</h2>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">出走頭数</div><div class="stat-value">${results.length}</div></div>
+          <div class="stat"><div class="stat-label">消去頭数</div><div class="stat-value">${cutCount}</div></div>
+          <div class="stat"><div class="stat-label">通過頭数</div><div class="stat-value">${passCount}</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>今回採用した消去ルール</h3>
+        <ul class="rule-list">
+          ${step1Rules.map(rule => `<li>${escapeHtml(rule.label)}</li>`).join("")}
+        </ul>
+      </div>
+
+      <div class="horse-list">
+        ${results.map(horse => `
+          <article class="horse-card">
+            <div class="horse-top">
+              <div>
+                <p class="horse-name">${horse.number}. ${escapeHtml(horse.name)}</p>
+                <div class="horse-sub">${escapeHtml(horse.sexAge)} / ${escapeHtml(horse.jockey)} / ${escapeHtml(horse.handicap)}kg</div>
+              </div>
+              <div class="badge-wrap">
+                <span class="badge ${horse.step1.isPass ? "badge-pass" : "badge-cut"}">${horse.step1.isPass ? "通過" : "消し"}</span>
+              </div>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-box"><div class="info-label">前走</div><div class="info-value">${escapeHtml(horse.prev1.race)} / ${escapeHtml(horse.prev1.finish)} / ${escapeHtml(horse.prev1.class)}</div></div>
+              <div class="info-box"><div class="info-label">前走4角</div><div class="info-value">${escapeHtml(horse.prev1.corner)}</div></div>
+              <div class="info-box"><div class="info-label">2走前</div><div class="info-value">${escapeHtml(horse.prev2.race)} / ${escapeHtml(horse.prev2.finish)} / ${escapeHtml(horse.prev2.class)}</div></div>
+              <div class="info-box"><div class="info-label">2走前4角</div><div class="info-value">${escapeHtml(horse.prev2.corner)}</div></div>
+            </div>
+
+            <ul class="memo-list">
+              <li>脚質メモ：${escapeHtml(horse.style)}</li>
+              <li>コース距離メモ：${escapeHtml(horse.courseMemo)}</li>
+              <li>ローテメモ：${escapeHtml(horse.routeMemo)}</li>
+              ${
+                horse.step1.matchedRules.length === 0
+                ? `<li>消し理由なし：STEP1通過</li>`
+                : horse.step1.matchedRules.map(rule => `<li>消し理由：${escapeHtml(rule.label)}</li>`).join("")
+              }
+            </ul>
+          </article>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderStep2(){
+  const results = getStep2ScoredResults();
+
+  return `
+    <section id="screen-step2" class="screen">
+      <div class="card">
+        <h2>STEP2 | 通過馬だけを自動比較</h2>
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-label">想定ペース</div>
+            <div class="info-value">${escapeHtml(step2Config.paceLabel)}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">採用項目</div>
+            <div class="info-value">${step2Config.items.map(item => item.label).join(" / ")}</div>
+          </div>
+        </div>
+        <div class="note">${escapeHtml(step2Config.paceComment)}</div>
+      </div>
+
+      <div class="card">
+        <h3>通過馬一覧</h3>
+        <div class="step2-card-list">
+          ${results.map(horse => `
+            <article class="step2-card">
+              <div class="step2-top">
+                <div class="step2-name">
+                  <strong>${horse.number}. ${escapeHtml(horse.name)}</strong>
+                  <div class="step2-sub">${escapeHtml(horse.sexAge)} / ${escapeHtml(horse.jockey)} / ${horse.rank}位</div>
+                </div>
+                <div class="step2-rank-box">
+                  <div class="step2-rank">合計点</div>
+                  <div class="step2-score">${horse.total}</div>
+                </div>
+              </div>
+
+              <div class="step2-marks">
+                <div class="step2-mark-box">
+                  <div class="mark ${getMarkClass(horse.step2Marks.courseFit)}">${horse.step2Marks.courseFit}</div>
+                  <div class="step2-mark-label">適性</div>
+                </div>
+                <div class="step2-mark-box">
+                  <div class="mark ${getMarkClass(horse.step2Marks.paceFit)}">${horse.step2Marks.paceFit}</div>
+                  <div class="step2-mark-label">流れ</div>
+                </div>
+                <div class="step2-mark-box">
+                  <div class="mark ${getMarkClass(horse.step2Marks.turnFit)}">${horse.step2Marks.turnFit}</div>
+                  <div class="step2-mark-label">4角</div>
+                </div>
+                <div class="step2-mark-box">
+                  <div class="mark ${getMarkClass(horse.step2Marks.positionEaseFit)}">${horse.step2Marks.positionEaseFit}</div>
+                  <div class="step2-mark-label">運びやすさ</div>
+                </div>
+              </div>
+
+              <div class="step2-comment">${escapeHtml(horse.step2Comment)}</div>
+            </article>
+          `).join("")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderBuyGuide(guide){
+  if(guide.type === "見送り"){
+    return `
+      <div class="card">
+        <h3>BUY GUIDE</h3>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">買い方区分</div><div class="info-value">${escapeHtml(guide.betStyle)}</div></div>
+          <div class="info-box"><div class="info-label">推奨</div><div class="info-value">${escapeHtml(guide.strategy)}</div></div>
+        </div>
+        <div class="note">${escapeHtml(guide.comment)}</div>
+      </div>
+    `;
+  }
+
+  const preview = guide.tickets.slice(0, 8).map(ticket => ticket.join("-"));
+
+  return `
+    <div class="card">
+      <h3>BUY GUIDE</h3>
+      <div class="guide-grid">
+        <div class="info-box"><div class="info-label">型</div><div class="info-value">${escapeHtml(guide.type)}</div></div>
+        <div class="info-box"><div class="info-label">買い方区分</div><div class="info-value">${escapeHtml(guide.betStyle)}</div></div>
+        <div class="info-box"><div class="info-label">推奨券種</div><div class="info-value">${escapeHtml(guide.strategy)}</div></div>
+        <div class="info-box"><div class="info-label">1列目</div><div class="info-value">${guide.firstGroup.join(", ")}</div></div>
+        <div class="info-box"><div class="info-label">2列目</div><div class="info-value">${guide.secondGroup.join(", ")}</div></div>
+        <div class="info-box"><div class="info-label">3列目</div><div class="info-value">${guide.thirdGroup.join(", ")}</div></div>
+        <div class="info-box"><div class="info-label">点数</div><div class="info-value">${guide.count}点</div></div>
+      </div>
+      <div class="note">${escapeHtml(guide.comment)}</div>
+      <ul class="combo-list">
+        <li>フォーメーション候補：三連複 ${guide.firstGroup.join(",")} - ${guide.secondGroup.join(",")} - ${guide.thirdGroup.join(",")}</li>
+        <li>買い目例（先頭8点まで表示）：${preview.join(" / ")}</li>
+      </ul>
+    </div>
+  `;
+}
+
+function renderReviewSection(){
+  if(!raceMeta.showReviewSection) return "";
+
+  return `
+    <div class="card">
+      <h3>実際の結果メモ</h3>
+      <ul class="memo-list">${raceMeta.actualResultTop3.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <div class="note">この欄は振り返り用。別レースへ流用するときは差し替えまたはOFFにして使う。</div>
+    </div>
+  `;
+}
+
+function renderResult(){
+  const step2Results = getStep2ScoredResults();
+  const finalResult = getFinalResult(step2Results);
+  const guide = getBuyGuide(step2Results);
+  const top3 = step2Results.slice(0,3);
+
+  return `
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div class="winner">
+          <div class="winner-small">1位候補</div>
+          <div class="winner-big">${top3[0] ? `${top3[0].number}. ${escapeHtml(top3[0].name)}` : "該当なし"}</div>
+          <div class="note">${top3[0] ? escapeHtml(top3[0].step2Comment) : "通過馬なし"}</div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">2位候補</div><div class="info-value">${top3[1] ? `${top3[1].number}. ${escapeHtml(top3[1].name)}` : "該当なし"}</div></div>
+          <div class="info-box"><div class="info-label">3位候補</div><div class="info-value">${top3[2] ? `${top3[2].number}. ${escapeHtml(top3[2].name)}` : "該当なし"}</div></div>
+        </div>
+
+        <div class="judge ${finalResult.className}">${finalResult.label}</div>
+        <div class="note">${escapeHtml(finalResult.summary)}</div>
+      </div>
+
+      ${renderBuyGuide(guide)}
+      ${renderReviewSection()}
+    </section>
+  `;
+}
+
+function renderApp(){
+  const app = document.getElementById("app");
+  app.innerHTML = `${renderHero()}${renderTabs()}${renderStep1()}${renderStep2()}${renderResult()}`;
+  setupTabs();
+}
+
+function setupTabs(){
+  const buttons = Array.from(document.querySelectorAll(".tab-btn"));
+  const screens = {
+    step1: document.getElementById("screen-step1"),
+    step2: document.getElementById("screen-step2"),
+    result: document.getElementById("screen-result")
+  };
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      const target = button.dataset.screen;
+      buttons.forEach(btn => btn.classList.toggle("active", btn === button));
+      Object.keys(screens).forEach(key => screens[key].classList.toggle("active", key === target));
+      window.scrollTo({ top:0, behavior:"smooth" });
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", renderApp);
+</script>
+</body>
+</html>
